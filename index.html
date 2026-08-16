@@ -1,0 +1,1711 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="dark" />
+<title>Draft Night — Fantasy Premier League</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#38003C;
+    --ink-raised:#4B0353;
+    --ink-raised-2:#5A0463;
+    --turf:#00C46F;
+    --turf-light:#00FF85;
+    --chalk:#F8F1FA;
+    --chalk-dim:#C9A0D1;
+    --gold:#E90052;
+    --cyan:#04F5FF;
+    --danger:#FF4463;
+    --line:#5E1C68;
+    --font-display:'Oswald','Arial Narrow','Helvetica Neue Condensed',Impact,sans-serif;
+    --font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+    --font-mono:'JetBrains Mono',ui-monospace,'SF Mono',Consolas,Menlo,monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(ellipse 700px 420px at 12% -8%, rgba(233,0,82,0.20), transparent 60%),
+      radial-gradient(ellipse 700px 420px at 92% 4%, rgba(4,245,255,0.14), transparent 55%),
+      radial-gradient(ellipse 900px 600px at 50% 100%, rgba(0,255,133,0.08), transparent 60%),
+      var(--ink);
+    color:var(--chalk);
+    font-family:var(--font-body);
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--turf-light);}
+  button{font-family:inherit;}
+  .mono{font-family:var(--font-mono);}
+  .dim{color:var(--chalk-dim);}
+  .center{text-align:center;}
+  ::selection{background:var(--turf); color:var(--chalk);}
+  :focus-visible{outline:2px solid var(--gold); outline-offset:2px;}
+
+  .site-header{
+    padding:18px 20px 8px;
+    max-width:1180px;
+    margin:0 auto;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .site-header .brand{
+    font-family:var(--font-display);
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    font-size:1.05rem;
+    font-weight:600;
+    color:var(--chalk);
+    display:flex;
+    align-items:center;
+    gap:9px;
+  }
+  .site-header .brand-mark{
+    width:26px; height:26px; border-radius:50%;
+    display:inline-flex; align-items:center; justify-content:center;
+    font-size:.8rem;
+    background:conic-gradient(from 180deg, var(--turf-light), var(--gold), var(--cyan), var(--turf-light));
+    box-shadow:0 0 0 2px var(--ink), 0 0 0 3px var(--line);
+  }
+  .site-header .brand-sub{
+    font-size:.78rem;
+    color:var(--chalk-dim);
+    font-family:var(--font-mono);
+  }
+
+  #app{max-width:1180px; margin:0 auto; padding:8px 20px 60px;}
+
+  .loading-wrap{
+    display:flex; align-items:center; justify-content:center;
+    min-height:40vh; color:var(--chalk-dim); font-family:var(--font-mono);
+  }
+
+  /* ---------- SETUP ---------- */
+  .setup-wrap{display:flex; justify-content:center; padding:24px 0 40px;}
+  .setup-card{
+    position:relative;
+    overflow:hidden;
+    width:100%; max-width:560px;
+    background:var(--ink-raised);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:32px 26px 26px;
+    box-shadow:0 20px 50px -25px rgba(0,0,0,.6);
+  }
+  .setup-card::before{
+    content:'';
+    position:absolute; top:0; left:0; right:0; height:5px;
+    background:linear-gradient(90deg, var(--turf-light), var(--gold), var(--cyan));
+  }
+  .eyebrow{
+    font-family:var(--font-mono);
+    text-transform:uppercase;
+    letter-spacing:.14em;
+    font-size:.72rem;
+    color:var(--turf-light);
+    margin:0 0 6px;
+  }
+  .hero-title{
+    font-family:var(--font-display);
+    font-size:2.6rem;
+    letter-spacing:.03em;
+    text-transform:uppercase;
+    margin:0;
+    line-height:1;
+  }
+  .hero-sub{
+    color:var(--chalk-dim);
+    margin:6px 0 24px;
+    font-size:.95rem;
+  }
+  .field-block{margin-bottom:18px;}
+  .field-label{
+    display:block;
+    font-size:.82rem;
+    font-weight:600;
+    margin-bottom:8px;
+    color:var(--chalk);
+  }
+  .field-hint{
+    font-size:.76rem;
+    color:var(--chalk-dim);
+    margin:6px 0 0;
+    font-weight:400;
+  }
+  .field-row{display:flex; gap:16px; flex-wrap:wrap;}
+  .field-row .field-block{flex:1; min-width:180px;}
+
+  .input{
+    width:100%;
+    background:var(--ink);
+    border:1px solid var(--line);
+    color:var(--chalk);
+    padding:10px 12px;
+    border-radius:7px;
+    font-size:.95rem;
+    font-family:var(--font-body);
+  }
+  .input:focus{border-color:var(--turf-light);}
+  .input:disabled{opacity:.75; cursor:not-allowed;}
+  .input.input-locked{background:var(--ink-raised-2); color:var(--chalk-dim); cursor:not-allowed;}
+  .input.input-matched{border-color:var(--turf-light); box-shadow:0 0 0 1px var(--turf-light);}
+  .input-small{max-width:110px;}
+  .input-mini{padding:5px 8px; font-size:.82rem; border-radius:6px;}
+
+  .participant-list{display:flex; flex-direction:column; gap:8px;}
+  .participant-row{display:flex; align-items:center; gap:8px;}
+  .participant-num{
+    font-family:var(--font-mono);
+    color:var(--chalk-dim);
+    width:20px;
+    text-align:right;
+    font-size:.82rem;
+    flex-shrink:0;
+  }
+  .icon-btn{
+    background:transparent;
+    border:1px solid var(--line);
+    color:var(--chalk-dim);
+    width:32px; height:32px;
+    border-radius:6px;
+    cursor:pointer;
+    flex-shrink:0;
+  }
+  .icon-btn:hover{border-color:var(--danger); color:var(--danger);}
+
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center;
+    border-radius:7px;
+    border:1px solid transparent;
+    padding:11px 18px;
+    font-weight:600;
+    font-size:.9rem;
+    cursor:pointer;
+    transition:transform .08s ease, opacity .15s ease;
+  }
+  .btn:active{transform:scale(.98);}
+  .btn-primary{background:linear-gradient(135deg, var(--turf-light), var(--turf)); color:var(--ink); font-weight:700;}
+  .btn-primary:hover{opacity:.92;}
+  .btn-ghost{background:transparent; border-color:var(--line); color:var(--chalk-dim);}
+  .btn-ghost:hover{border-color:var(--turf-light); color:var(--chalk);}
+  .btn-block{width:100%; margin-top:6px;}
+  .btn-sm{padding:6px 12px; font-size:.76rem;}
+  .btn-danger-confirm{border-color:var(--danger); color:var(--danger);}
+
+  /* ---------- BOARD ---------- */
+  .draft-meta{
+    font-family:var(--font-mono);
+    font-size:.74rem;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--chalk-dim);
+    margin:10px 0 14px;
+  }
+  .draft-meta strong{color:var(--turf-light);}
+
+  .scoreboard{
+    position:relative;
+    overflow:hidden;
+    border-radius:14px;
+    background:var(--ink-raised);
+    border:1px solid var(--line);
+    padding:26px 22px 20px;
+    display:grid;
+    grid-template-columns:1.4fr 1fr;
+    gap:18px;
+    align-items:center;
+    margin-bottom:20px;
+    box-shadow:0 20px 50px -25px rgba(0,0,0,.6);
+  }
+  .scoreboard::before{
+    content:'';
+    position:absolute; top:0; left:0; right:0; height:5px;
+    background:linear-gradient(90deg, var(--turf-light), var(--gold), var(--cyan));
+    z-index:1;
+  }
+  .scoreboard-me{box-shadow:0 0 0 1px var(--gold), 0 20px 55px -20px rgba(233,0,82,.45);}
+  .scoreboard-main, .scoreboard-next, .scoreboard-progress{position:relative; z-index:1;}
+  .scoreboard-progress{grid-column:1 / -1;}
+  .scoreboard-label{
+    font-family:var(--font-mono);
+    text-transform:uppercase;
+    letter-spacing:.14em;
+    font-size:.72rem;
+    color:var(--turf-light);
+    margin:0 0 6px;
+  }
+  .scoreboard-me .scoreboard-label{color:var(--gold);}
+  .scoreboard-name{
+    font-family:var(--font-display);
+    text-transform:uppercase;
+    font-size:2.2rem;
+    letter-spacing:.02em;
+    margin:0;
+    line-height:1.05;
+    word-break:break-word;
+  }
+  .scoreboard-meta{
+    margin:8px 0 0;
+    color:var(--chalk-dim);
+    font-size:.85rem;
+  }
+  .scoreboard-meta .mono{color:var(--cyan);}
+  .next-list{
+    list-style:none; margin:0; padding:0;
+    display:flex; flex-direction:column; gap:5px;
+    font-size:.86rem;
+  }
+  .next-list li{color:var(--chalk-dim);}
+  .next-list li:first-child{color:var(--chalk); font-weight:600;}
+  .progress-track{
+    height:6px; border-radius:4px; background:var(--ink);
+    overflow:hidden; border:1px solid var(--line);
+  }
+  .progress-fill{height:100%; background:linear-gradient(90deg, var(--turf), var(--turf-light)); transition:width .4s ease;}
+  .progress-label{margin:6px 0 0; font-size:.72rem; color:var(--chalk-dim);}
+  .scoreboard-complete .scoreboard-name{font-size:1.7rem;}
+
+  .board-full{width:100%; margin-bottom:20px;}
+  .below-board{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:20px;
+    align-items:start;
+  }
+
+  .view-toggle{display:inline-flex; gap:6px; margin-bottom:12px; background:var(--ink-raised); border:1px solid var(--line); border-radius:8px; padding:4px;}
+  .toggle-btn{
+    background:transparent; border:none; color:var(--chalk-dim);
+    padding:6px 14px; border-radius:6px; font-size:.82rem; font-weight:600;
+    cursor:pointer;
+  }
+  .toggle-btn.active{background:var(--turf-light); color:var(--ink);}
+
+  .board-scroll{
+    overflow-x:auto;
+    border:1px solid var(--line);
+    border-radius:10px;
+    background:var(--ink-raised);
+  }
+  .board-table{border-collapse:collapse; width:100%; min-width:100%; table-layout:auto;}
+  .board-table thead th{
+    position:sticky; top:0; z-index:2;
+    background:var(--ink-raised-2);
+    font-family:var(--font-display);
+    text-transform:uppercase;
+    letter-spacing:.02em;
+    font-size:.74rem;
+    padding:8px 8px;
+    text-align:left;
+    border-bottom:1px solid var(--line);
+    white-space:nowrap;
+  }
+  .board-table th.col-active{color:var(--turf-light);}
+  .board-table th.col-me{box-shadow:inset 0 -2px 0 var(--gold);}
+  .board-table td, .board-table th.row-label{
+    padding:7px 8px;
+    border-bottom:1px solid var(--line);
+    font-size:.76rem;
+    white-space:nowrap;
+  }
+  .board-table th.row-label{
+    position:sticky; left:0; z-index:1;
+    background:var(--ink-raised-2);
+    font-family:var(--font-mono);
+    color:var(--cyan);
+    text-align:center;
+  }
+  .board-table tbody tr:nth-child(odd){background:rgba(4,245,255,.035);}
+  .board-table tbody tr:nth-child(even){background:rgba(233,0,82,.02);}
+  .cell-empty{color:var(--line);}
+  .cell-active{color:var(--gold); text-align:center;}
+  .cell-filled{color:var(--chalk);}
+  .cell-player{font-weight:600;}
+  .cell-pos{
+    display:inline-block;
+    background:var(--turf-light);
+    color:var(--ink);
+    font-family:var(--font-mono);
+    font-size:.62rem;
+    font-weight:700;
+    padding:1px 5px;
+    border-radius:4px;
+    margin-left:6px;
+    vertical-align:middle;
+  }
+  .cell-pos[data-pos="POR"]{background:var(--cyan);}
+  .cell-pos[data-pos="DEF"]{background:var(--turf-light);}
+  .cell-pos[data-pos="MED"]{background:var(--gold); color:var(--chalk);}
+  .cell-pos[data-pos="DEL"]{background:var(--chalk); color:var(--ink);}
+  .pulse-dot{
+    display:inline-block; width:8px; height:8px; border-radius:50%;
+    background:var(--gold);
+    animation:pulse 1.4s ease-in-out infinite;
+  }
+  @keyframes pulse{
+    0%,100%{opacity:.35; transform:scale(.85);}
+    50%{opacity:1; transform:scale(1.15);}
+  }
+
+  .roster-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(220px, 1fr));
+    gap:12px;
+  }
+  .roster-card{
+    background:var(--ink-raised);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:14px 16px;
+  }
+  .roster-card-me{border-color:var(--gold);}
+  .roster-card h4{
+    margin:0 0 10px;
+    font-family:var(--font-display);
+    text-transform:uppercase;
+    letter-spacing:.02em;
+    font-size:1.05rem;
+  }
+  .roster-list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px; font-size:.84rem;}
+  .roster-round{color:var(--chalk-dim); margin-right:6px; font-size:.72rem;}
+
+  .panel{
+    position:relative;
+    overflow:hidden;
+    background:var(--ink-raised);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:20px 18px 18px;
+  }
+  .panel::before{
+    content:'';
+    position:absolute; top:0; left:0; right:0; height:4px;
+    background:linear-gradient(90deg, var(--turf-light), var(--gold), var(--cyan));
+  }
+  .panel h3{
+    margin:0 0 14px;
+    font-family:var(--font-display);
+    text-transform:uppercase;
+    letter-spacing:.03em;
+    font-size:1.05rem;
+  }
+  .panel-head{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:2px; flex-wrap:wrap;}
+  .panel-head h3{margin:0;}
+  .me-label{font-size:.76rem; color:var(--chalk-dim); display:flex; align-items:center; gap:6px;}
+
+  .pick-form{display:flex; flex-direction:column; gap:4px; margin-top:10px;}
+  .pick-form .field-label{margin-top:8px; margin-bottom:6px;}
+  .warning{
+    color:var(--gold);
+    background:rgba(233,0,82,.12);
+    border:1px solid rgba(233,0,82,.4);
+    padding:8px 10px;
+    border-radius:7px;
+    font-size:.78rem;
+    margin:10px 0 0;
+  }
+
+  .ticker-full{grid-column:1 / -1;}
+  .ticker-list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; font-size:.83rem; max-height:340px; overflow-y:auto;}
+  .ticker-list li{color:var(--chalk-dim); border-bottom:1px dashed var(--line); padding-bottom:8px;}
+  .ticker-list li:last-child{border-bottom:none; padding-bottom:0;}
+  .ticker-list strong{color:var(--chalk);}
+  .ticker-list .mono{color:var(--cyan);}
+
+  .admin-bar{
+    margin-top:24px;
+    padding-top:14px;
+    border-top:1px solid var(--line);
+    display:flex; align-items:center; justify-content:space-between;
+    flex-wrap:wrap; gap:10px;
+  }
+  .sync-note{font-size:.72rem; color:var(--chalk-dim); font-family:var(--font-mono);}
+  .admin-actions{display:flex; gap:8px; flex-wrap:wrap;}
+
+  #toast{
+    position:fixed; left:50%; top:14px; transform:translate(-50%, -30px);
+    background:var(--ink-raised-2); border:2px solid var(--turf-light);
+    color:var(--chalk); padding:12px 20px; border-radius:10px;
+    font-size:.88rem; font-weight:600; opacity:0; pointer-events:none;
+    transition:opacity .25s ease, transform .25s ease;
+    z-index:9999; max-width:92vw; text-align:center;
+    box-shadow:0 12px 34px -12px rgba(0,0,0,.7);
+  }
+  #toast.show{opacity:1; transform:translate(-50%, 0);}
+  #toast.toast-error{border-color:var(--danger);}
+
+  #savingIndicator{
+    position:fixed; right:16px; bottom:16px;
+    background:var(--ink-raised-2); border:1px solid var(--line);
+    color:var(--chalk-dim); font-family:var(--font-mono); font-size:.7rem;
+    padding:6px 12px; border-radius:20px;
+    opacity:0; transition:opacity .2s ease;
+    z-index:50;
+  }
+  #savingIndicator.show{opacity:1;}
+
+  @media (max-width: 860px){
+    .below-board{grid-template-columns:1fr;}
+    .scoreboard{grid-template-columns:1fr;}
+    .hero-title{font-size:2rem;}
+    .scoreboard-name{font-size:1.7rem;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important;}
+  }
+</style>
+</head>
+<body>
+  <header class="site-header">
+    <span class="brand"><span class="brand-mark">⚽</span> Draft Night</span>
+    <span class="brand-sub">Fantasy Premier League 2026/27</span>
+  </header>
+  <div id="app"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  // Pegá acá la URL de tu Google Apps Script Web App (termina en /exec)
+  var WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbyiMZ6UZVBqdOxkpaPr60O4uCTzTYSDIwX8W1YzX3B7oGvOYFnxx1yS3pG56mBwMY4B/exec';
+
+  var CLUBS = [
+    "Arsenal","Aston Villa","Bournemouth","Brentford","Brighton & Hove Albion",
+    "Chelsea","Coventry City","Crystal Palace","Everton","Fulham","Hull City",
+    "Ipswich Town","Leeds United","Liverpool","Manchester City","Manchester United",
+    "Newcastle United","Nottingham Forest","Sunderland","Tottenham Hotspur"
+  ];
+
+  var PLAYERS = [
+{name:"Mykhailo Mudryk",pos:"MED",club:"Chelsea"},
+{name:"Gonzalo García",pos:"DEL",club:"Fulham"},
+{name:"Benjamin White",pos:"DEF",club:"Arsenal"},
+{name:"Cristhian Mosquera",pos:"DEF",club:"Arsenal"},
+{name:"Gabriel Magalhães",pos:"DEF",club:"Arsenal"},
+{name:"Jurriën Timber",pos:"DEF",club:"Arsenal"},
+{name:"Piero Hincapié",pos:"DEF",club:"Arsenal"},
+{name:"Riccardo Calafiori",pos:"DEF",club:"Arsenal"},
+{name:"William Saliba",pos:"DEF",club:"Arsenal"},
+{name:"Gabriel Jesus",pos:"DEL",club:"Arsenal"},
+{name:"Kai Havertz",pos:"DEL",club:"Arsenal"},
+{name:"Viktor Gyökeres",pos:"DEL",club:"Arsenal"},
+{name:"Bukayo Saka",pos:"MED",club:"Arsenal"},
+{name:"Christian Nørgaard",pos:"MED",club:"Arsenal"},
+{name:"Christos Tzolis",pos:"MED",club:"Arsenal"},
+{name:"Declan Rice",pos:"MED",club:"Arsenal"},
+{name:"Eberechi Eze",pos:"MED",club:"Arsenal"},
+{name:"Ethan Nwaneri",pos:"MED",club:"Arsenal"},
+{name:"Fábio Vieira",pos:"MED",club:"Arsenal"},
+{name:"Gabriel Martinelli",pos:"MED",club:"Arsenal"},
+{name:"Martin Ødegaard",pos:"MED",club:"Arsenal"},
+{name:"Martín Zubimendi Ibáñez",pos:"MED",club:"Arsenal"},
+{name:"Max Dowman",pos:"MED",club:"Arsenal"},
+{name:"Mikel Merino Zazón",pos:"MED",club:"Arsenal"},
+{name:"Myles Lewis-Skelly",pos:"MED",club:"Arsenal"},
+{name:"Noni Madueke",pos:"MED",club:"Arsenal"},
+{name:"Reiss Nelson",pos:"MED",club:"Arsenal"},
+{name:"David Raya Martín",pos:"POR",club:"Arsenal"},
+{name:"Illan Meslier",pos:"POR",club:"Arsenal"},
+{name:"Kepa Arrizabalaga Revuelta",pos:"POR",club:"Arsenal"},
+{name:"Andrés García",pos:"DEF",club:"Aston Villa"},
+{name:"Ezri Konsa Ngoyo",pos:"DEF",club:"Aston Villa"},
+{name:"Ian Maatsen",pos:"DEF",club:"Aston Villa"},
+{name:"Kosta Nedeljkovic",pos:"DEF",club:"Aston Villa"},
+{name:"Lucas Digne",pos:"DEF",club:"Aston Villa"},
+{name:"Matty Cash",pos:"DEF",club:"Aston Villa"},
+{name:"Pau Torres",pos:"DEF",club:"Aston Villa"},
+{name:"Tyrone Mings",pos:"DEF",club:"Aston Villa"},
+{name:"Victor Lindelöf",pos:"DEF",club:"Aston Villa"},
+{name:"Ollie Watkins",pos:"DEL",club:"Aston Villa"},
+{name:"Tammy Abraham",pos:"DEL",club:"Aston Villa"},
+{name:"Alejandro Garnacho Ferreyra",pos:"MED",club:"Aston Villa"},
+{name:"Alysson Edward",pos:"MED",club:"Aston Villa"},
+{name:"Amadou Onana",pos:"MED",club:"Aston Villa"},
+{name:"Boubacar Kamara",pos:"MED",club:"Aston Villa"},
+{name:"Bradley Burrowes",pos:"MED",club:"Aston Villa"},
+{name:"Emiliano Buendía Stati",pos:"MED",club:"Aston Villa"},
+{name:"Evann Guessand",pos:"MED",club:"Aston Villa"},
+{name:"George Hemmings",pos:"MED",club:"Aston Villa"},
+{name:"Johan Manzambi",pos:"MED",club:"Aston Villa"},
+{name:"John McGinn",pos:"MED",club:"Aston Villa"},
+{name:"João Gomes",pos:"MED",club:"Aston Villa"},
+{name:"Lamare Bogarde",pos:"MED",club:"Aston Villa"},
+{name:"Leon Bailey",pos:"MED",club:"Aston Villa"},
+{name:"Ross Barkley",pos:"MED",club:"Aston Villa"},
+{name:"Samuel Iling-Junior",pos:"MED",club:"Aston Villa"},
+{name:"Emiliano Martínez",pos:"POR",club:"Aston Villa"},
+{name:"Marco Bizot",pos:"POR",club:"Aston Villa"},
+{name:"Adam Smith",pos:"DEF",club:"Bournemouth"},
+{name:"Adrien Truffert",pos:"DEF",club:"Bournemouth"},
+{name:"António Silva",pos:"DEF",club:"Bournemouth"},
+{name:"Bafodé Diakité",pos:"DEF",club:"Bournemouth"},
+{name:"James Hill",pos:"DEF",club:"Bournemouth"},
+{name:"Julio Soler Barreto",pos:"DEF",club:"Bournemouth"},
+{name:"Julián Araujo Zúñiga",pos:"DEF",club:"Bournemouth"},
+{name:"Veljko Milosavljevic",pos:"DEF",club:"Bournemouth"},
+{name:"Enes Ünal",pos:"DEL",club:"Bournemouth"},
+{name:"Evanilson",pos:"DEL",club:"Bournemouth"},
+{name:"Álvaro Rodríguez",pos:"DEL",club:"Bournemouth"},
+{name:"Alex Scott",pos:"MED",club:"Bournemouth"},
+{name:"Alex Tóth",pos:"MED",club:"Bournemouth"},
+{name:"Amine Adli",pos:"MED",club:"Bournemouth"},
+{name:"Ben Gannon-Doak",pos:"MED",club:"Bournemouth"},
+{name:"David Brooks",pos:"MED",club:"Bournemouth"},
+{name:"Junior Kroupi",pos:"MED",club:"Bournemouth"},
+{name:"Justin Kluivert",pos:"MED",club:"Bournemouth"},
+{name:"Lewis Cook",pos:"MED",club:"Bournemouth"},
+{name:"Marcus Tavernier",pos:"MED",club:"Bournemouth"},
+{name:"Rayan",pos:"MED",club:"Bournemouth"},
+{name:"Ryan Christie",pos:"MED",club:"Bournemouth"},
+{name:"Tyler Adams",pos:"MED",club:"Bournemouth"},
+{name:"Fraser Forster",pos:"POR",club:"Bournemouth"},
+{name:"Will Dennis",pos:"POR",club:"Bournemouth"},
+{name:"Đorđe Petrović",pos:"POR",club:"Bournemouth"},
+{name:"Aaron Hickey",pos:"DEF",club:"Brentford"},
+{name:"Ethan Pinnock",pos:"DEF",club:"Brentford"},
+{name:"Jannik Schuster",pos:"DEF",club:"Brentford"},
+{name:"Kim Ji-Soo",pos:"DEF",club:"Brentford"},
+{name:"Kristoffer Ajer",pos:"DEF",club:"Brentford"},
+{name:"Michael Kayode",pos:"DEF",club:"Brentford"},
+{name:"Nathan Collins",pos:"DEF",club:"Brentford"},
+{name:"Rico Henry",pos:"DEF",club:"Brentford"},
+{name:"Sepp van den Berg",pos:"DEF",club:"Brentford"},
+{name:"Callum Wilson",pos:"DEL",club:"Brentford"},
+{name:"Igor Thiago",pos:"DEL",club:"Brentford"},
+{name:"Kaye Furo",pos:"DEL",club:"Brentford"},
+{name:"Antoni Milambo",pos:"MED",club:"Brentford"},
+{name:"Dango Ouattara",pos:"MED",club:"Brentford"},
+{name:"Fábio Carvalho",pos:"MED",club:"Brentford"},
+{name:"Jaidon Anthony",pos:"MED",club:"Brentford"},
+{name:"Josh Dasilva",pos:"MED",club:"Brentford"},
+{name:"Keane Lewis-Potter",pos:"MED",club:"Brentford"},
+{name:"Kevin Schade",pos:"MED",club:"Brentford"},
+{name:"Mamadou Sangaré",pos:"MED",club:"Brentford"},
+{name:"Mathias Jensen",pos:"MED",club:"Brentford"},
+{name:"Mikkel Damsgaard",pos:"MED",club:"Brentford"},
+{name:"Vitaly Janelt",pos:"MED",club:"Brentford"},
+{name:"Yehor Yarmoliuk",pos:"MED",club:"Brentford"},
+{name:"Caoimhín Kelleher",pos:"POR",club:"Brentford"},
+{name:"Hákon Rafn Valdimarsson",pos:"POR",club:"Brentford"},
+{name:"Costinha",pos:"DEF",club:"Brighton & Hove Albion"},
+{name:"Diego Coppola",pos:"DEF",club:"Brighton & Hove Albion"},
+{name:"Ferdi Kadıoğlu",pos:"DEF",club:"Brighton & Hove Albion"},
+{name:"Igor Julio",pos:"DEF",club:"Brighton & Hove Albion"},
+{name:"Lewis Dunk",pos:"DEF",club:"Brighton & Hove Albion"},
+{name:"Luka Vušković",pos:"DEF",club:"Brighton & Hove Albion"},
+{name:"Mats Wieffer",pos:"DEF",club:"Brighton & Hove Albion"},
+{name:"Maxim De Cuyper",pos:"DEF",club:"Brighton & Hove Albion"},
+{name:"Michael Svoboda",pos:"DEF",club:"Brighton & Hove Albion"},
+{name:"Olivier Boscagli",pos:"DEF",club:"Brighton & Hove Albion"},
+{name:"Pascal Struijk",pos:"DEF",club:"Brighton & Hove Albion"},
+{name:"Charalampos Kostoulas",pos:"DEL",club:"Brighton & Hove Albion"},
+{name:"Evan Ferguson",pos:"DEL",club:"Brighton & Hove Albion"},
+{name:"Georginio Rutter",pos:"DEL",club:"Brighton & Hove Albion"},
+{name:"Stefanos Tzimas",pos:"DEL",club:"Brighton & Hove Albion"},
+{name:"Carlos Baleba",pos:"MED",club:"Brighton & Hove Albion"},
+{name:"Diego Gómez",pos:"MED",club:"Brighton & Hove Albion"},
+{name:"Facundo Buonanotte",pos:"MED",club:"Brighton & Hove Albion"},
+{name:"Harry Howell",pos:"MED",club:"Brighton & Hove Albion"},
+{name:"Jack Hinshelwood",pos:"MED",club:"Brighton & Hove Albion"},
+{name:"Matt O'Riley",pos:"MED",club:"Brighton & Hove Albion"},
+{name:"Mitoma Kaoru",pos:"MED",club:"Brighton & Hove Albion"},
+{name:"Nehemiah Oriola",pos:"MED",club:"Brighton & Hove Albion"},
+{name:"Pascal Groß",pos:"MED",club:"Brighton & Hove Albion"},
+{name:"Yankuba Minteh",pos:"MED",club:"Brighton & Hove Albion"},
+{name:"Yasin Ayari",pos:"MED",club:"Brighton & Hove Albion"},
+{name:"Zadok Yohanna",pos:"MED",club:"Brighton & Hove Albion"},
+{name:"Bart Verbruggen",pos:"POR",club:"Brighton & Hove Albion"},
+{name:"Carl Rushworth",pos:"POR",club:"Brighton & Hove Albion"},
+{name:"Jason Steele",pos:"POR",club:"Brighton & Hove Albion"},
+{name:"Aaron Anselmino",pos:"DEF",club:"Chelsea"},
+{name:"Axel Disasi",pos:"DEF",club:"Chelsea"},
+{name:"Benoît Badiashile Mukinayi",pos:"DEF",club:"Chelsea"},
+{name:"Jorrel Hato",pos:"DEF",club:"Chelsea"},
+{name:"Josh Acheampong",pos:"DEF",club:"Chelsea"},
+{name:"Levi Samuels Colwill",pos:"DEF",club:"Chelsea"},
+{name:"Malo Gusto",pos:"DEF",club:"Chelsea"},
+{name:"Mamadou Sarr",pos:"DEF",club:"Chelsea"},
+{name:"Marco Palestra",pos:"DEF",club:"Chelsea"},
+{name:"Maxence Lacroix",pos:"DEF",club:"Chelsea"},
+{name:"Reece James",pos:"DEF",club:"Chelsea"},
+{name:"Tosin Adarabioyo",pos:"DEF",club:"Chelsea"},
+{name:"Trevoh Chalobah",pos:"DEF",club:"Chelsea"},
+{name:"Wesley Fofana",pos:"DEF",club:"Chelsea"},
+{name:"Danny Welbeck",pos:"DEL",club:"Chelsea"},
+{name:"Emmanuel Emegha",pos:"DEL",club:"Chelsea"},
+{name:"João Pedro",pos:"DEL",club:"Chelsea"},
+{name:"Liam Delap",pos:"DEL",club:"Chelsea"},
+{name:"Marc Guiu Paz",pos:"DEL",club:"Chelsea"},
+{name:"Nicolas Jackson",pos:"DEL",club:"Chelsea"},
+{name:"Shumaira Mheuka",pos:"DEL",club:"Chelsea"},
+{name:"Cole Palmer",pos:"MED",club:"Chelsea"},
+{name:"Dário Essugo",pos:"MED",club:"Chelsea"},
+{name:"Enzo Fernández",pos:"MED",club:"Chelsea"},
+{name:"Estêvão",pos:"MED",club:"Chelsea"},
+{name:"Geovany Quenda",pos:"MED",club:"Chelsea"},
+{name:"Jamie Bynoe-Gittens",pos:"MED",club:"Chelsea"},
+{name:"Moisés Caicedo",pos:"MED",club:"Chelsea"},
+{name:"Morgan Rogers",pos:"MED",club:"Chelsea"},
+{name:"Pedro Neto",pos:"MED",club:"Chelsea"},
+{name:"Roméo Lavia",pos:"MED",club:"Chelsea"},
+{name:"Filip Jörgensen",pos:"POR",club:"Chelsea"},
+{name:"Mike Penders",pos:"POR",club:"Chelsea"},
+{name:"Robert Lynch Sánchez",pos:"POR",club:"Chelsea"},
+{name:"Aurèle Amenda",pos:"DEF",club:"Coventry City"},
+{name:"Bobby Thomas",pos:"DEF",club:"Coventry City"},
+{name:"Jake Bidwell",pos:"DEF",club:"Coventry City"},
+{name:"Jay Dasilva",pos:"DEF",club:"Coventry City"},
+{name:"Joel Latibeaudiere",pos:"DEF",club:"Coventry City"},
+{name:"Kaine Kesler-Hayden",pos:"DEF",club:"Coventry City"},
+{name:"Liam Kitching",pos:"DEF",club:"Coventry City"},
+{name:"Luke Woolfenden",pos:"DEF",club:"Coventry City"},
+{name:"Miguel Brau",pos:"DEF",club:"Coventry City"},
+{name:"Milan van Ewijk",pos:"DEF",club:"Coventry City"},
+{name:"Brandon Thomas-Asante",pos:"DEL",club:"Coventry City"},
+{name:"Ellis Simms",pos:"DEL",club:"Coventry City"},
+{name:"Haji Wright",pos:"DEL",club:"Coventry City"},
+{name:"Jahnoah Markelo",pos:"DEL",club:"Coventry City"},
+{name:"Ephron Mason-Clark",pos:"MED",club:"Coventry City"},
+{name:"Frank Onyeka",pos:"MED",club:"Coventry City"},
+{name:"George Shepherd",pos:"MED",club:"Coventry City"},
+{name:"Jack Rudoni",pos:"MED",club:"Coventry City"},
+{name:"Josh Eccles",pos:"MED",club:"Coventry City"},
+{name:"Kaine Andrews",pos:"MED",club:"Coventry City"},
+{name:"Loum Tchaouna",pos:"MED",club:"Coventry City"},
+{name:"Matt Grimes",pos:"MED",club:"Coventry City"},
+{name:"Raphael Borges Rodrigues",pos:"MED",club:"Coventry City"},
+{name:"Tatsuhiro Sakamoto",pos:"MED",club:"Coventry City"},
+{name:"Victor Torp",pos:"MED",club:"Coventry City"},
+{name:"Ben Wilson",pos:"POR",club:"Coventry City"},
+{name:"Oliver Dovin",pos:"POR",club:"Coventry City"},
+{name:"Borna Sosa",pos:"DEF",club:"Crystal Palace"},
+{name:"Chadi Riad Dnanou",pos:"DEF",club:"Crystal Palace"},
+{name:"Chris Richards",pos:"DEF",club:"Crystal Palace"},
+{name:"Daniel Muñoz Mejía",pos:"DEF",club:"Crystal Palace"},
+{name:"Jaydee Canvot",pos:"DEF",club:"Crystal Palace"},
+{name:"Oscar Mingueza",pos:"DEF",club:"Crystal Palace"},
+{name:"Rio Cardines",pos:"DEF",club:"Crystal Palace"},
+{name:"Tyrick Mitchell",pos:"DEF",club:"Crystal Palace"},
+{name:"Eddie Nketiah",pos:"DEL",club:"Crystal Palace"},
+{name:"Jean-Philippe Mateta",pos:"DEL",club:"Crystal Palace"},
+{name:"Jørgen Strand Larsen",pos:"DEL",club:"Crystal Palace"},
+{name:"Adam Wharton",pos:"MED",club:"Crystal Palace"},
+{name:"Brennan Johnson",pos:"MED",club:"Crystal Palace"},
+{name:"Cheick Doucouré",pos:"MED",club:"Crystal Palace"},
+{name:"Daichi Kamada",pos:"MED",club:"Crystal Palace"},
+{name:"Ismaïla Sarr",pos:"MED",club:"Crystal Palace"},
+{name:"Jefferson Lerma Solís",pos:"MED",club:"Crystal Palace"},
+{name:"Jesurun Rak-Sakyi",pos:"MED",club:"Crystal Palace"},
+{name:"Joél Drakes-Thomas",pos:"MED",club:"Crystal Palace"},
+{name:"Justin Devenny",pos:"MED",club:"Crystal Palace"},
+{name:"Matheus França",pos:"MED",club:"Crystal Palace"},
+{name:"Romain Esse",pos:"MED",club:"Crystal Palace"},
+{name:"Will Hughes",pos:"MED",club:"Crystal Palace"},
+{name:"Yéremy Pino Santos",pos:"MED",club:"Crystal Palace"},
+{name:"Dean Henderson",pos:"POR",club:"Crystal Palace"},
+{name:"Remi Matthews",pos:"POR",club:"Crystal Palace"},
+{name:"Walter Benítez",pos:"POR",club:"Crystal Palace"},
+{name:"Adam Aznou",pos:"DEF",club:"Everton"},
+{name:"Jake O'Brien",pos:"DEF",club:"Everton"},
+{name:"James Tarkowski",pos:"DEF",club:"Everton"},
+{name:"Jarrad Branthwaite",pos:"DEF",club:"Everton"},
+{name:"Michael Keane",pos:"DEF",club:"Everton"},
+{name:"Nathan Patterson",pos:"DEF",club:"Everton"},
+{name:"Vitalii Mykolenko",pos:"DEF",club:"Everton"},
+{name:"Beto",pos:"DEL",club:"Everton"},
+{name:"Thierno Barry",pos:"DEL",club:"Everton"},
+{name:"Carlos Alcaraz Durán",pos:"MED",club:"Everton"},
+{name:"Dwight McNeil",pos:"MED",club:"Everton"},
+{name:"Harrison Armstrong",pos:"MED",club:"Everton"},
+{name:"Hayden Hackney",pos:"MED",club:"Everton"},
+{name:"Iliman Ndiaye",pos:"MED",club:"Everton"},
+{name:"James Garner",pos:"MED",club:"Everton"},
+{name:"Kiernan Dewsbury-Hall",pos:"MED",club:"Everton"},
+{name:"Merlin Röhl",pos:"MED",club:"Everton"},
+{name:"Tim Iroegbunam",pos:"MED",club:"Everton"},
+{name:"Tyler Dibling",pos:"MED",club:"Everton"},
+{name:"Tyrique George",pos:"MED",club:"Everton"},
+{name:"Jordan Pickford",pos:"POR",club:"Everton"},
+{name:"Mark Travers",pos:"POR",club:"Everton"},
+{name:"Tom King",pos:"POR",club:"Everton"},
+{name:"Antonee Robinson",pos:"DEF",club:"Fulham"},
+{name:"Calvin Bassey",pos:"DEF",club:"Fulham"},
+{name:"Joachim Andersen",pos:"DEF",club:"Fulham"},
+{name:"Jorge Cuenca Barreno",pos:"DEF",club:"Fulham"},
+{name:"Kenny Tete",pos:"DEF",club:"Fulham"},
+{name:"Ryan Sessegnon",pos:"DEF",club:"Fulham"},
+{name:"Timothy Castagne",pos:"DEF",club:"Fulham"},
+{name:"Jonah Kusi-Asare",pos:"DEL",club:"Fulham"},
+{name:"Rodrigo Muniz",pos:"DEL",club:"Fulham"},
+{name:"Alex Iwobi",pos:"MED",club:"Fulham"},
+{name:"Emile Smith Rowe",pos:"MED",club:"Fulham"},
+{name:"Harrison Reed",pos:"MED",club:"Fulham"},
+{name:"Josh King",pos:"MED",club:"Fulham"},
+{name:"Kevin",pos:"MED",club:"Fulham"},
+{name:"Oscar Bobb",pos:"MED",club:"Fulham"},
+{name:"Sander Berge",pos:"MED",club:"Fulham"},
+{name:"Saša Lukić",pos:"MED",club:"Fulham"},
+{name:"Tom Cairney",pos:"MED",club:"Fulham"},
+{name:"Alfie McNally",pos:"POR",club:"Fulham"},
+{name:"Benjamin Lecomte",pos:"POR",club:"Fulham"},
+{name:"Bernd Leno",pos:"POR",club:"Fulham"},
+{name:"Cathal McCarthy",pos:"DEF",club:"Hull City"},
+{name:"Charlie Hughes",pos:"DEF",club:"Hull City"},
+{name:"Cody Drameh",pos:"DEF",club:"Hull City"},
+{name:"John Egan",pos:"DEF",club:"Hull City"},
+{name:"Lewie Coyle",pos:"DEF",club:"Hull City"},
+{name:"Matt Targett",pos:"DEF",club:"Hull City"},
+{name:"Matty Jacob",pos:"DEF",club:"Hull City"},
+{name:"Paddy McNair",pos:"DEF",club:"Hull City"},
+{name:"Ryan Giles",pos:"DEF",club:"Hull City"},
+{name:"Semi Ajayi",pos:"DEF",club:"Hull City"},
+{name:"Enis Destan",pos:"DEL",club:"Hull City"},
+{name:"Oli McBurnie",pos:"DEL",club:"Hull City"},
+{name:"Abdülkadir Ömür",pos:"MED",club:"Hull City"},
+{name:"Abu Kamara",pos:"MED",club:"Hull City"},
+{name:"Darko Gyabi",pos:"MED",club:"Hull City"},
+{name:"David Akintola",pos:"MED",club:"Hull City"},
+{name:"Eliot Matazo",pos:"MED",club:"Hull City"},
+{name:"Hidemasa Morita",pos:"MED",club:"Hull City"},
+{name:"Kieran Dowell",pos:"MED",club:"Hull City"},
+{name:"Liam Millar",pos:"MED",club:"Hull City"},
+{name:"Matt Crooks",pos:"MED",club:"Hull City"},
+{name:"Mohamed Belloumi",pos:"MED",club:"Hull City"},
+{name:"Regan Slater",pos:"MED",club:"Hull City"},
+{name:"Óscar Zambrano",pos:"MED",club:"Hull City"},
+{name:"Dillon Phillips",pos:"POR",club:"Hull City"},
+{name:"Jack Butland",pos:"POR",club:"Hull City"},
+{name:"Thimothée Lo-Tutala",pos:"POR",club:"Hull City"},
+{name:"Ben Johnson",pos:"DEF",club:"Ipswich Town"},
+{name:"Cédric Kipré",pos:"DEF",club:"Ipswich Town"},
+{name:"Dara O'Shea",pos:"DEF",club:"Ipswich Town"},
+{name:"Darnell Furlong",pos:"DEF",club:"Ipswich Town"},
+{name:"Issa Diop",pos:"DEF",club:"Ipswich Town"},
+{name:"Jacob Greaves",pos:"DEF",club:"Ipswich Town"},
+{name:"Leif Davis",pos:"DEF",club:"Ipswich Town"},
+{name:"Ali Al Hamadi",pos:"DEL",club:"Ipswich Town"},
+{name:"Chuba Akpom",pos:"DEL",club:"Ipswich Town"},
+{name:"Emersonn",pos:"DEL",club:"Ipswich Town"},
+{name:"George Hirst",pos:"DEL",club:"Ipswich Town"},
+{name:"Sindre Walle Egeli",pos:"DEL",club:"Ipswich Town"},
+{name:"Abdul Fatawu",pos:"MED",club:"Ipswich Town"},
+{name:"Anis Mehmeti",pos:"MED",club:"Ipswich Town"},
+{name:"Azor Matusiwa",pos:"MED",club:"Ipswich Town"},
+{name:"Chiedozie Ogbene",pos:"MED",club:"Ipswich Town"},
+{name:"Daizen Maeda",pos:"MED",club:"Ipswich Town"},
+{name:"Jack Clarke",pos:"MED",club:"Ipswich Town"},
+{name:"Jack Taylor",pos:"MED",club:"Ipswich Town"},
+{name:"Jaden Philogene",pos:"MED",club:"Ipswich Town"},
+{name:"Kasey McAteer",pos:"MED",club:"Ipswich Town"},
+{name:"Marcelino Núñez",pos:"MED",club:"Ipswich Town"},
+{name:"Sam Szmodics",pos:"MED",club:"Ipswich Town"},
+{name:"Wes Burns",pos:"MED",club:"Ipswich Town"},
+{name:"Alex Palmer",pos:"POR",club:"Ipswich Town"},
+{name:"Christian Walton",pos:"POR",club:"Ipswich Town"},
+{name:"David Button",pos:"POR",club:"Ipswich Town"},
+{name:"Kayne van Oevelen",pos:"POR",club:"Ipswich Town"},
+{name:"Kjell Scherpen",pos:"POR",club:"Ipswich Town"},
+{name:"Gabriel Gudmundsson",pos:"DEF",club:"Leeds United"},
+{name:"Jaka Bijol",pos:"DEF",club:"Leeds United"},
+{name:"James Justin",pos:"DEF",club:"Leeds United"},
+{name:"Jayden Bogle",pos:"DEF",club:"Leeds United"},
+{name:"Joe Rodon",pos:"DEF",club:"Leeds United"},
+{name:"Sebastiaan Bornauw",pos:"DEF",club:"Leeds United"},
+{name:"Tarik Muharemović",pos:"DEF",club:"Leeds United"},
+{name:"Dominic Calvert-Lewin",pos:"DEL",club:"Leeds United"},
+{name:"Joël Piroe",pos:"DEL",club:"Leeds United"},
+{name:"Lukas Nmecha",pos:"DEL",club:"Leeds United"},
+{name:"Mateo Joseph Fernández-Regatillo",pos:"DEL",club:"Leeds United"},
+{name:"Anton Stach",pos:"MED",club:"Leeds United"},
+{name:"Brenden Aaronson",pos:"MED",club:"Leeds United"},
+{name:"Daniel James",pos:"MED",club:"Leeds United"},
+{name:"Ethan Ampadu",pos:"MED",club:"Leeds United"},
+{name:"Harry Wilson",pos:"MED",club:"Leeds United"},
+{name:"Ilia Gruev",pos:"MED",club:"Leeds United"},
+{name:"Joe Gelhardt",pos:"MED",club:"Leeds United"},
+{name:"Noah Okafor",pos:"MED",club:"Leeds United"},
+{name:"Sean Longstaff",pos:"MED",club:"Leeds United"},
+{name:"Tanaka Ao",pos:"MED",club:"Leeds United"},
+{name:"Wilfried Gnonto",pos:"MED",club:"Leeds United"},
+{name:"Lucas Perri",pos:"POR",club:"Leeds United"},
+{name:"Calvin Ramsay",pos:"DEF",club:"Liverpool"},
+{name:"Conor Bradley",pos:"DEF",club:"Liverpool"},
+{name:"Giovanni Leoni",pos:"DEF",club:"Liverpool"},
+{name:"Jeremie Frimpong",pos:"DEF",club:"Liverpool"},
+{name:"Jeremy Jacquet",pos:"DEF",club:"Liverpool"},
+{name:"Joe Gomez",pos:"DEF",club:"Liverpool"},
+{name:"Kostas Tsimikas",pos:"DEF",club:"Liverpool"},
+{name:"Milos Kerkez",pos:"DEF",club:"Liverpool"},
+{name:"Virgil van Dijk",pos:"DEF",club:"Liverpool"},
+{name:"Wellity Lucky",pos:"DEF",club:"Liverpool"},
+{name:"Alexander Isak",pos:"DEL",club:"Liverpool"},
+{name:"Hugo Ekitiké",pos:"DEL",club:"Liverpool"},
+{name:"Jayden Danns",pos:"DEL",club:"Liverpool"},
+{name:"Alexis Mac Allister",pos:"MED",club:"Liverpool"},
+{name:"Cody Gakpo",pos:"MED",club:"Liverpool"},
+{name:"Curtis Jones",pos:"MED",club:"Liverpool"},
+{name:"Dominik Szoboszlai",pos:"MED",club:"Liverpool"},
+{name:"Endo Wataru",pos:"MED",club:"Liverpool"},
+{name:"Federico Chiesa",pos:"MED",club:"Liverpool"},
+{name:"Florian Wirtz",pos:"MED",club:"Liverpool"},
+{name:"Harvey Elliott",pos:"MED",club:"Liverpool"},
+{name:"James McConnell",pos:"MED",club:"Liverpool"},
+{name:"Lewis Koumas",pos:"MED",club:"Liverpool"},
+{name:"Rio Ngumoha",pos:"MED",club:"Liverpool"},
+{name:"Ryan Gravenberch",pos:"MED",club:"Liverpool"},
+{name:"Stefan Bajčetić Maquieira",pos:"MED",club:"Liverpool"},
+{name:"Trey Nyoni",pos:"MED",club:"Liverpool"},
+{name:"Victor Munoz",pos:"MED",club:"Liverpool"},
+{name:"Alisson Becker",pos:"POR",club:"Liverpool"},
+{name:"Armin Pecsi",pos:"POR",club:"Liverpool"},
+{name:"Freddie Woodman",pos:"POR",club:"Liverpool"},
+{name:"Giorgi Mamardashvili",pos:"POR",club:"Liverpool"},
+{name:"Harvey Davies",pos:"POR",club:"Liverpool"},
+{name:"Vitezslav Jaros",pos:"POR",club:"Liverpool"},
+{name:"Abdukodir Khusanov",pos:"DEF",club:"Manchester City"},
+{name:"Joško Gvardiol",pos:"DEF",club:"Manchester City"},
+{name:"Marc Guéhi",pos:"DEF",club:"Manchester City"},
+{name:"Matheus Nunes",pos:"DEF",club:"Manchester City"},
+{name:"Max Alleyne",pos:"DEF",club:"Manchester City"},
+{name:"Nico O'Reilly",pos:"DEF",club:"Manchester City"},
+{name:"Rayan Aït-Nouri",pos:"DEF",club:"Manchester City"},
+{name:"Rico Lewis",pos:"DEF",club:"Manchester City"},
+{name:"Rúben Dias",pos:"DEF",club:"Manchester City"},
+{name:"Vitor Reis",pos:"DEF",club:"Manchester City"},
+{name:"Erling Haaland",pos:"DEL",club:"Manchester City"},
+{name:"Omar Marmoush",pos:"DEL",club:"Manchester City"},
+{name:"Antoine Semenyo",pos:"MED",club:"Manchester City"},
+{name:"Claudio Echeverri",pos:"MED",club:"Manchester City"},
+{name:"Divine Mukasa",pos:"MED",club:"Manchester City"},
+{name:"Elliot Anderson",pos:"MED",club:"Manchester City"},
+{name:"Jack Grealish",pos:"MED",club:"Manchester City"},
+{name:"Jeremy Monga",pos:"MED",club:"Manchester City"},
+{name:"Jérémy Doku",pos:"MED",club:"Manchester City"},
+{name:"Kalvin Phillips",pos:"MED",club:"Manchester City"},
+{name:"Mateo Kovačić",pos:"MED",club:"Manchester City"},
+{name:"Nico González Iglesias",pos:"MED",club:"Manchester City"},
+{name:"Phil Foden",pos:"MED",club:"Manchester City"},
+{name:"Rayan Cherki",pos:"MED",club:"Manchester City"},
+{name:"Rodri",pos:"MED",club:"Manchester City"},
+{name:"Savinho",pos:"MED",club:"Manchester City"},
+{name:"Tijjani Reijnders",pos:"MED",club:"Manchester City"},
+{name:"Gianluigi Donnarumma",pos:"POR",club:"Manchester City"},
+{name:"James Trafford",pos:"POR",club:"Manchester City"},
+{name:"Marcus Bettinelli",pos:"POR",club:"Manchester City"},
+{name:"Ayden Heaven",pos:"DEF",club:"Manchester United"},
+{name:"Diogo Dalot",pos:"DEF",club:"Manchester United"},
+{name:"Harry Amass",pos:"DEF",club:"Manchester United"},
+{name:"Harry Maguire",pos:"DEF",club:"Manchester United"},
+{name:"Leny Yoro",pos:"DEF",club:"Manchester United"},
+{name:"Lisandro Martínez",pos:"DEF",club:"Manchester United"},
+{name:"Luke Shaw",pos:"DEF",club:"Manchester United"},
+{name:"Matthijs de Ligt",pos:"DEF",club:"Manchester United"},
+{name:"Noussair Mazraoui",pos:"DEF",club:"Manchester United"},
+{name:"Tyler Fredricson",pos:"DEF",club:"Manchester United"},
+{name:"Benjamin Sesko",pos:"DEL",club:"Manchester United"},
+{name:"Chido Obi",pos:"DEL",club:"Manchester United"},
+{name:"Joshua Zirkzee",pos:"DEL",club:"Manchester United"},
+{name:"Amad Diallo",pos:"MED",club:"Manchester United"},
+{name:"Andrey Santos",pos:"MED",club:"Manchester United"},
+{name:"Bendito Mantato",pos:"MED",club:"Manchester United"},
+{name:"Bruno Fernandes",pos:"MED",club:"Manchester United"},
+{name:"Bryan Mbeumo",pos:"MED",club:"Manchester United"},
+{name:"Jack Fletcher",pos:"MED",club:"Manchester United"},
+{name:"Kobbie Mainoo",pos:"MED",club:"Manchester United"},
+{name:"Manuel Ugarte Ribeiro",pos:"MED",club:"Manchester United"},
+{name:"Marcus Rashford",pos:"MED",club:"Manchester United"},
+{name:"Mason Mount",pos:"MED",club:"Manchester United"},
+{name:"Matheus Cunha",pos:"MED",club:"Manchester United"},
+{name:"Patrick Dorgu",pos:"MED",club:"Manchester United"},
+{name:"Shea Lacey",pos:"MED",club:"Manchester United"},
+{name:"Toby Collyer",pos:"MED",club:"Manchester United"},
+{name:"Tyler Fletcher",pos:"MED",club:"Manchester United"},
+{name:"Youri Tielemans",pos:"MED",club:"Manchester United"},
+{name:"Altay Bayındır",pos:"POR",club:"Manchester United"},
+{name:"Karl Darlow",pos:"POR",club:"Manchester United"},
+{name:"Senne Lammens",pos:"POR",club:"Manchester United"},
+{name:"Tom Heaton",pos:"POR",club:"Manchester United"},
+{name:"Alex Murphy",pos:"DEF",club:"Newcastle United"},
+{name:"Dan Burn",pos:"DEF",club:"Newcastle United"},
+{name:"Fabian Schär",pos:"DEF",club:"Newcastle United"},
+{name:"Lewis Hall",pos:"DEF",club:"Newcastle United"},
+{name:"Malick Thiaw",pos:"DEF",club:"Newcastle United"},
+{name:"Sven Botman",pos:"DEF",club:"Newcastle United"},
+{name:"Tino Livramento",pos:"DEF",club:"Newcastle United"},
+{name:"Nick Woltemade",pos:"DEL",club:"Newcastle United"},
+{name:"Sean Neave",pos:"DEL",club:"Newcastle United"},
+{name:"William Osula",pos:"DEL",club:"Newcastle United"},
+{name:"Yoane Wissa",pos:"DEL",club:"Newcastle United"},
+{name:"Aladji Bamba",pos:"MED",club:"Newcastle United"},
+{name:"Anthony Elanga",pos:"MED",club:"Newcastle United"},
+{name:"Bazoumana Touré",pos:"MED",club:"Newcastle United"},
+{name:"Bruno Guimarães",pos:"MED",club:"Newcastle United"},
+{name:"Harvey Barnes",pos:"MED",club:"Newcastle United"},
+{name:"Jacob Murphy",pos:"MED",club:"Newcastle United"},
+{name:"Jacob Ramsey",pos:"MED",club:"Newcastle United"},
+{name:"Joe Willock",pos:"MED",club:"Newcastle United"},
+{name:"Joelinton",pos:"MED",club:"Newcastle United"},
+{name:"Lewis Miley",pos:"MED",club:"Newcastle United"},
+{name:"Sean Steur",pos:"MED",club:"Newcastle United"},
+{name:"Ewen Jaouen",pos:"POR",club:"Newcastle United"},
+{name:"Lukás Hornícek",pos:"POR",club:"Newcastle United"},
+{name:"Mark Gillespie",pos:"POR",club:"Newcastle United"},
+{name:"Nick Pope",pos:"POR",club:"Newcastle United"},
+{name:"Jair Cunha",pos:"DEF",club:"Nottingham Forest"},
+{name:"Luca Netz",pos:"DEF",club:"Nottingham Forest"},
+{name:"Morato",pos:"DEF",club:"Nottingham Forest"},
+{name:"Murillo",pos:"DEF",club:"Nottingham Forest"},
+{name:"Neco Williams",pos:"DEF",club:"Nottingham Forest"},
+{name:"Nicolò Savona",pos:"DEF",club:"Nottingham Forest"},
+{name:"Nikola Milenković",pos:"DEF",club:"Nottingham Forest"},
+{name:"Ola Aina",pos:"DEF",club:"Nottingham Forest"},
+{name:"Omar Richards",pos:"DEF",club:"Nottingham Forest"},
+{name:"Tyler Bindon",pos:"DEF",club:"Nottingham Forest"},
+{name:"Zach Abbott",pos:"DEF",club:"Nottingham Forest"},
+{name:"Arnaud Kalimuendo",pos:"DEL",club:"Nottingham Forest"},
+{name:"Chris Wood",pos:"DEL",club:"Nottingham Forest"},
+{name:"Igor Jesus",pos:"DEL",club:"Nottingham Forest"},
+{name:"Taiwo Awoniyi",pos:"DEL",club:"Nottingham Forest"},
+{name:"Callum Hudson-Odoi",pos:"MED",club:"Nottingham Forest"},
+{name:"Dan Ndoye",pos:"MED",club:"Nottingham Forest"},
+{name:"Dilane Bakwa",pos:"MED",club:"Nottingham Forest"},
+{name:"Ibrahim Sangaré",pos:"MED",club:"Nottingham Forest"},
+{name:"James McAtee",pos:"MED",club:"Nottingham Forest"},
+{name:"Morgan Gibbs-White",pos:"MED",club:"Nottingham Forest"},
+{name:"Nicolás Domínguez",pos:"MED",club:"Nottingham Forest"},
+{name:"Omari Hutchinson",pos:"MED",club:"Nottingham Forest"},
+{name:"Ryan Yates",pos:"MED",club:"Nottingham Forest"},
+{name:"Xaver Schlager",pos:"MED",club:"Nottingham Forest"},
+{name:"John Victor",pos:"POR",club:"Nottingham Forest"},
+{name:"Matz Sels",pos:"POR",club:"Nottingham Forest"},
+{name:"Arthur Masuaku",pos:"DEF",club:"Sunderland"},
+{name:"Daniel Ballard",pos:"DEF",club:"Sunderland"},
+{name:"Jenson Seelt",pos:"DEF",club:"Sunderland"},
+{name:"Leo Fuhr Hjelde",pos:"DEF",club:"Sunderland"},
+{name:"Luke O'Nien",pos:"DEF",club:"Sunderland"},
+{name:"Nordi Mukiele",pos:"DEF",club:"Sunderland"},
+{name:"Omar Alderete",pos:"DEF",club:"Sunderland"},
+{name:"Reinildo Mandava",pos:"DEF",club:"Sunderland"},
+{name:"Thomas Meunier",pos:"DEF",club:"Sunderland"},
+{name:"Trai Hume",pos:"DEF",club:"Sunderland"},
+{name:"Brian Brobbey",pos:"DEL",club:"Sunderland"},
+{name:"Wilson Isidor",pos:"DEL",club:"Sunderland"},
+{name:"Chemsdine Talbi",pos:"MED",club:"Sunderland"},
+{name:"Chris Rigg",pos:"MED",club:"Sunderland"},
+{name:"Djiamgone Jocelin Ta Bi",pos:"MED",club:"Sunderland"},
+{name:"Enzo Le Fée",pos:"MED",club:"Sunderland"},
+{name:"Granit Xhaka",pos:"MED",club:"Sunderland"},
+{name:"Habib Diarra",pos:"MED",club:"Sunderland"},
+{name:"Nilson Angulo",pos:"MED",club:"Sunderland"},
+{name:"Noah Sadiki",pos:"MED",club:"Sunderland"},
+{name:"Romaine Mundle",pos:"MED",club:"Sunderland"},
+{name:"Simon Adingra",pos:"MED",club:"Sunderland"},
+{name:"Anthony Patterson",pos:"POR",club:"Sunderland"},
+{name:"Melker Ellborg",pos:"POR",club:"Sunderland"},
+{name:"Robin Roefs",pos:"POR",club:"Sunderland"},
+{name:"Andrew Robertson",pos:"DEF",club:"Tottenham Hotspur"},
+{name:"Ashley Phillips",pos:"DEF",club:"Tottenham Hotspur"},
+{name:"Ben Davies",pos:"DEF",club:"Tottenham Hotspur"},
+{name:"Cristian Romero",pos:"DEF",club:"Tottenham Hotspur"},
+{name:"Destiny Udogie",pos:"DEF",club:"Tottenham Hotspur"},
+{name:"Djed Spence",pos:"DEF",club:"Tottenham Hotspur"},
+{name:"James Rowswell",pos:"DEF",club:"Tottenham Hotspur"},
+{name:"Jan Paul van Hecke",pos:"DEF",club:"Tottenham Hotspur"},
+{name:"Jun'ai Byfield",pos:"DEF",club:"Tottenham Hotspur"},
+{name:"Kevin Danso",pos:"DEF",club:"Tottenham Hotspur"},
+{name:"Marcos Senesi Barón",pos:"DEF",club:"Tottenham Hotspur"},
+{name:"Micky van de Ven",pos:"DEF",club:"Tottenham Hotspur"},
+{name:"Pedro Porro Sauceda",pos:"DEF",club:"Tottenham Hotspur"},
+{name:"Souza",pos:"DEF",club:"Tottenham Hotspur"},
+{name:"Dane Scarlett",pos:"DEL",club:"Tottenham Hotspur"},
+{name:"Dominic Solanke-Mitchell",pos:"DEL",club:"Tottenham Hotspur"},
+{name:"Richarlison",pos:"DEL",club:"Tottenham Hotspur"},
+{name:"Archie Gray",pos:"MED",club:"Tottenham Hotspur"},
+{name:"Callum Olusesi",pos:"MED",club:"Tottenham Hotspur"},
+{name:"Conor Gallagher",pos:"MED",club:"Tottenham Hotspur"},
+{name:"Dejan Kulusevski",pos:"MED",club:"Tottenham Hotspur"},
+{name:"James Maddison",pos:"MED",club:"Tottenham Hotspur"},
+{name:"Lucas Bergvall",pos:"MED",club:"Tottenham Hotspur"},
+{name:"Mateus Fernandes",pos:"MED",club:"Tottenham Hotspur"},
+{name:"Mathys Tel",pos:"MED",club:"Tottenham Hotspur"},
+{name:"Mikey Moore",pos:"MED",club:"Tottenham Hotspur"},
+{name:"Mohammed Kudus",pos:"MED",club:"Tottenham Hotspur"},
+{name:"Pape Matar Sarr",pos:"MED",club:"Tottenham Hotspur"},
+{name:"Rodrigo Bentancur",pos:"MED",club:"Tottenham Hotspur"},
+{name:"Sandro Tonali",pos:"MED",club:"Tottenham Hotspur"},
+{name:"Wilson Odobert",pos:"MED",club:"Tottenham Hotspur"},
+{name:"Xavi Simons",pos:"MED",club:"Tottenham Hotspur"},
+{name:"Antonín Kinský",pos:"POR",club:"Tottenham Hotspur"},
+{name:"Brandon Austin",pos:"POR",club:"Tottenham Hotspur"},
+{name:"Guglielmo Vicario",pos:"POR",club:"Tottenham Hotspur"},
+{name:"Martin Dubravka",pos:"POR",club:"Tottenham Hotspur"}
+];
+
+  // ---------- state ----------
+  var state = null;
+  var me = '';
+  var pollTimer = null;
+  var confirmDuplicate = false;
+  var showRosterView = false;
+  var pendingUndo = false;
+  var pendingReset = false;
+  var lastSyncTs = null;
+  var toastTimer = null;
+
+  var setupParticipants = new Array(9).fill('');
+  var setupRounds = 15;
+  var setupSnake = true;
+
+  var app = document.getElementById('app');
+
+  // ---------- helpers ----------
+  function escapeHtml(str){
+    return String(str == null ? '' : str).replace(/[&<>"']/g, function(ch){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];
+    });
+  }
+
+  function computeOrder(participants, rounds, snake){
+    var order = [];
+    for (var r = 0; r < rounds; r++){
+      var roundParticipants = (snake && r % 2 === 1) ? participants.slice().reverse() : participants.slice();
+      order = order.concat(roundParticipants);
+    }
+    return order;
+  }
+
+  async function loadState(){
+    try{
+      var res = await fetch(WEBAPP_URL + '?t=' + Date.now());
+      if (!res.ok) return null;
+      var data = await res.json();
+      if (data && data.value) return JSON.parse(data.value);
+      return null;
+    } catch(e){
+      return null;
+    }
+  }
+
+  async function saveState(newState){
+    try{
+      var res = await fetch(WEBAPP_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'set', value: JSON.stringify(newState) })
+      });
+      if (!res.ok) return false;
+      var data = await res.json();
+      return !!(data && data.ok);
+    } catch(e){
+      return false;
+    }
+  }
+
+  async function deleteState(){
+    try{
+      var res = await fetch(WEBAPP_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'delete' })
+      });
+      return res.ok;
+    } catch(e){
+      return false;
+    }
+  }
+
+  function toast(msg, sticky, isError){
+    var el = document.getElementById('toast');
+    if (!el){
+      el = document.createElement('div');
+      el.id = 'toast';
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.classList.add('show');
+    el.classList.toggle('toast-error', !!isError);
+    clearTimeout(toastTimer);
+    if (!sticky){
+      toastTimer = setTimeout(function(){ el.classList.remove('show'); }, isError ? 5000 : 3400);
+    }
+  }
+
+  function setSavingUi(isSaving){
+    var el = document.getElementById('savingIndicator');
+    if (!el){
+      el = document.createElement('div');
+      el.id = 'savingIndicator';
+      el.textContent = 'Guardando…';
+      document.body.appendChild(el);
+    }
+    el.classList.toggle('show', isSaving);
+  }
+
+  function captureFormState(){
+    var ids = ['pickPlayer','pickPos','pickClub','pickParticipant'];
+    var data = {};
+    ids.forEach(function(id){
+      var el = document.getElementById(id);
+      if (el) data[id] = el.value;
+    });
+    var active = document.activeElement;
+    if (active && active.id && ids.indexOf(active.id) !== -1){
+      data.__activeId = active.id;
+      if (typeof active.selectionStart === 'number'){
+        data.__selStart = active.selectionStart;
+        data.__selEnd = active.selectionEnd;
+      }
+    }
+    return data;
+  }
+
+  function restoreFormState(data){
+    if (!data) return;
+    Object.keys(data).forEach(function(id){
+      if (id.indexOf('__') === 0) return;
+      var el = document.getElementById(id);
+      if (el) el.value = data[id];
+    });
+    if (data.__activeId){
+      var el = document.getElementById(data.__activeId);
+      if (el){
+        el.focus();
+        if (typeof data.__selStart === 'number' && el.setSelectionRange){
+          try{ el.setSelectionRange(data.__selStart, data.__selEnd); } catch(e){}
+        }
+      }
+    }
+  }
+
+  // ---------- render ----------
+  function render(opts){
+    opts = opts || {};
+    var preserved = opts.clearForm ? null : captureFormState();
+    if (!state || !state.started){
+      app.innerHTML = renderSetup();
+    } else {
+      app.innerHTML = renderBoard();
+    }
+    if (preserved) restoreFormState(preserved);
+    syncPlayerMatch(document.getElementById('pickPlayer'));
+  }
+
+  function renderLoading(){
+    return '<div class="loading-wrap">Cargando draft…</div>';
+  }
+
+  function renderSetup(){
+    var rows = setupParticipants.map(function(name, i){
+      var removeBtn = setupParticipants.length > 2
+        ? '<button type="button" class="icon-btn" data-action="remove-participant" data-index="' + i + '" aria-label="Quitar">✕</button>'
+        : '';
+      return '' +
+        '<div class="participant-row">' +
+          '<span class="participant-num">' + (i+1) + '</span>' +
+          '<input type="text" class="input participant-input" data-role="participant-name" data-index="' + i + '" value="' + escapeHtml(name) + '" placeholder="Nombre" maxlength="30" />' +
+          removeBtn +
+        '</div>';
+    }).join('');
+
+    return '' +
+      '<div class="setup-wrap">' +
+        '<div class="setup-card">' +
+          '<p class="eyebrow">Nuevo draft</p>' +
+          '<h1 class="hero-title">Draft Night</h1>' +
+          '<p class="hero-sub">Fantasy Premier League — armá el draft y compartí este link para verlo en vivo.</p>' +
+
+          '<div class="field-block">' +
+            '<label class="field-label">Participantes <span class="field-hint">(orden de la ronda 1)</span></label>' +
+            '<div class="participant-list">' + rows + '</div>' +
+            '<button type="button" class="btn btn-ghost" data-action="add-participant" style="margin-top:10px;">+ Agregar participante</button>' +
+          '</div>' +
+
+          '<div class="field-row">' +
+            '<div class="field-block">' +
+              '<label class="field-label" for="roundsInput">Rondas</label>' +
+              '<input type="number" id="roundsInput" class="input input-small" min="1" max="30" value="' + setupRounds + '" />' +
+              '<p class="field-hint">Jugadores por plantel.</p>' +
+            '</div>' +
+            '<div class="field-block">' +
+              '<label class="field-label" for="snakeCheckbox">' +
+                '<input type="checkbox" id="snakeCheckbox" ' + (setupSnake ? 'checked' : '') + ' /> Draft tipo snake' +
+              '</label>' +
+              '<p class="field-hint">El orden se invierte cada ronda.</p>' +
+            '</div>' +
+          '</div>' +
+
+          '<button type="button" class="btn btn-primary btn-block" data-action="start-draft">Iniciar draft</button>' +
+          '<p class="field-hint center" style="margin-top:14px;">Este link queda en vivo — cualquiera que lo abra ve los picks al instante.</p>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function renderBoard(){
+    var participants = state.participants;
+    var rounds = state.rounds;
+    var snake = state.snake;
+    var picks = state.picks;
+    var order = computeOrder(participants, rounds, snake);
+    var total = participants.length * rounds;
+    var idx = picks.length;
+    var complete = idx >= total;
+    var current = complete ? null : order[idx];
+    var round = complete ? rounds : Math.floor(idx / participants.length) + 1;
+    var pickInRound = complete ? participants.length : (idx % participants.length) + 1;
+    var nextUp = order.slice(idx + 1, idx + 6);
+
+    var meta = '<p class="draft-meta">Draft Night · <strong>' + participants.length + '</strong> participantes · <strong>' + rounds + '</strong> rondas · ' + (snake ? 'snake draft' : 'orden fijo') + '</p>';
+
+    var scoreboard = complete
+      ? renderScoreboardComplete()
+      : renderScoreboardActive(current, idx, round, pickInRound, total, nextUp, participants.length);
+
+    var pickForm = complete ? '' : renderPickForm(participants, current);
+    var boardSection = showRosterView ? renderRosterView(participants, picks) : renderBoardGrid(participants, rounds, picks, current, round);
+    var ticker = renderTicker(picks, complete);
+    var adminBar = renderAdminBar();
+
+    return '' +
+      '<div class="board-wrap">' +
+        meta +
+        scoreboard +
+        '<div class="board-full">' +
+          '<div class="view-toggle">' +
+            '<button type="button" class="toggle-btn ' + (!showRosterView ? 'active' : '') + '" data-action="toggle-view" data-view="board">Tablero</button>' +
+            '<button type="button" class="toggle-btn ' + (showRosterView ? 'active' : '') + '" data-action="toggle-view" data-view="roster">Equipos</button>' +
+          '</div>' +
+          boardSection +
+        '</div>' +
+        '<div class="below-board">' +
+          pickForm +
+          ticker +
+        '</div>' +
+        adminBar +
+      '</div>';
+  }
+
+  function renderScoreboardActive(current, idx, round, pickInRound, total, nextUp, nParticipants){
+    var isMe = me && current === me;
+    var progressPct = total ? Math.round((idx / total) * 100) : 0;
+    var nextItems = nextUp.map(function(n){ return '<li>' + escapeHtml(n) + '</li>'; }).join('') || '<li class="dim">—</li>';
+    return '' +
+      '<div class="scoreboard ' + (isMe ? 'scoreboard-me' : '') + '">' +
+        '<div class="scoreboard-main">' +
+          '<p class="scoreboard-label">' + (isMe ? '¡Es tu turno!' : 'En el reloj') + '</p>' +
+          '<h2 class="scoreboard-name">' + escapeHtml(current) + '</h2>' +
+          '<p class="scoreboard-meta"><span class="mono">Pick ' + (idx+1) + '</span> · <span class="mono">Ronda ' + round + '</span> · <span class="mono">' + pickInRound + '/' + nParticipants + '</span></p>' +
+        '</div>' +
+        '<div class="scoreboard-next">' +
+          '<p class="scoreboard-label">Siguientes</p>' +
+          '<ol class="next-list">' + nextItems + '</ol>' +
+        '</div>' +
+        '<div class="scoreboard-progress">' +
+          '<div class="progress-track"><div class="progress-fill" style="width:' + progressPct + '%"></div></div>' +
+          '<p class="mono progress-label">' + idx + '/' + total + ' picks realizados</p>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function renderScoreboardComplete(){
+    return '' +
+      '<div class="scoreboard scoreboard-complete">' +
+        '<div class="scoreboard-main">' +
+          '<p class="scoreboard-label">Draft completo</p>' +
+          '<h2 class="scoreboard-name">Buena suerte esta temporada 🏆</h2>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function renderPickForm(participants, current){
+    var meOptions = participants.map(function(p){
+      return '<option value="' + escapeHtml(p) + '" ' + (p === me ? 'selected' : '') + '>' + escapeHtml(p) + '</option>';
+    }).join('');
+    var partOptions = participants.map(function(p){
+      return '<option value="' + escapeHtml(p) + '" ' + (p === current ? 'selected' : '') + '>' + escapeHtml(p) + '</option>';
+    }).join('');
+    var playersOptions = PLAYERS.map(function(p){ return '<option value="' + escapeHtml(p.name) + '">'; }).join('');
+    var clubsOptions = CLUBS.map(function(c){ return '<option value="' + escapeHtml(c) + '">'; }).join('');
+    var dupWarning = confirmDuplicate ? '<p class="warning">Ese jugador ya fue elegido. Tocá "Confirmar pick" de nuevo si igual querés registrarlo.</p>' : '';
+
+    return '' +
+      '<div class="panel">' +
+        '<div class="panel-head">' +
+          '<h3>Draftear jugador</h3>' +
+          '<label class="me-label">Vos sos' +
+            '<select data-role="me-select" class="input input-mini">' +
+              '<option value="">—</option>' + meOptions +
+            '</select>' +
+          '</label>' +
+        '</div>' +
+        '<form data-role="pick-form" class="pick-form">' +
+          '<label class="field-label" for="pickParticipant">Participante</label>' +
+          '<select id="pickParticipant" data-role="pick-participant" class="input">' + partOptions + '</select>' +
+
+          '<label class="field-label" for="pickPlayer">Jugador</label>' +
+          '<input id="pickPlayer" data-role="pick-player" class="input" list="playersList" placeholder="Ej. Bukayo Saka" autocomplete="off" />' +
+          '<datalist id="playersList">' + playersOptions + '</datalist>' +
+
+          '<div class="field-row">' +
+            '<div class="field-block">' +
+              '<label class="field-label" for="pickPos">Posición</label>' +
+              '<select id="pickPos" data-role="pick-pos" class="input">' +
+                '<option value="">—</option>' +
+                '<option value="POR">Arquero (POR)</option>' +
+                '<option value="DEF">Defensor (DEF)</option>' +
+                '<option value="MED">Mediocampista (MED)</option>' +
+                '<option value="DEL">Delantero (DEL)</option>' +
+              '</select>' +
+            '</div>' +
+            '<div class="field-block">' +
+              '<label class="field-label" for="pickClub">Club <span class="field-hint">(opcional)</span></label>' +
+              '<input id="pickClub" data-role="pick-club" class="input" list="clubsList" placeholder="Club" autocomplete="off" />' +
+              '<datalist id="clubsList">' + clubsOptions + '</datalist>' +
+            '</div>' +
+          '</div>' +
+          dupWarning +
+          '<button type="button" data-action="confirm-pick" class="btn btn-primary btn-block">Confirmar pick</button>' +
+        '</form>' +
+        '<p class="field-hint" style="margin-top:12px;">Elegí un jugador de la base oficial de Fantasy Premier League 2026/27 y la posición y el club se completan solos. Si no aparece, escribilo igual y cargá esos datos a mano.</p>' +
+      '</div>';
+  }
+
+  function renderBoardGrid(participants, rounds, picks, current, currentRound){
+    function cellFor(p, r){
+      for (var i=0;i<picks.length;i++){
+        if (picks[i].participant === p && picks[i].round === r) return picks[i];
+      }
+      return null;
+    }
+    var theadCols = participants.map(function(p){
+      var cls = [];
+      if (p === current) cls.push('col-active');
+      if (p === me) cls.push('col-me');
+      return '<th class="' + cls.join(' ') + '">' + escapeHtml(p) + '</th>';
+    }).join('');
+
+    var rowsHtml = '';
+    for (var r = 1; r <= rounds; r++){
+      var cells = participants.map(function(p){
+        var pick = cellFor(p, r);
+        var isCurrentCell = (p === current && r === currentRound);
+        if (pick){
+          return '<td class="cell-filled"><span class="cell-player">' + escapeHtml(pick.player) + '</span>' + (pick.pos ? '<span class="cell-pos" data-pos="' + escapeHtml(pick.pos) + '">' + escapeHtml(pick.pos) + '</span>' : '') + '</td>';
+        }
+        return '<td class="' + (isCurrentCell ? 'cell-active' : 'cell-empty') + '">' + (isCurrentCell ? '<span class="pulse-dot"></span>' : '—') + '</td>';
+      }).join('');
+      rowsHtml += '<tr><th class="row-label mono">' + r + '</th>' + cells + '</tr>';
+    }
+
+    return '' +
+      '<div class="board-scroll">' +
+        '<table class="board-table">' +
+          '<thead><tr><th class="row-label"></th>' + theadCols + '</tr></thead>' +
+          '<tbody>' + rowsHtml + '</tbody>' +
+        '</table>' +
+      '</div>';
+  }
+
+  function renderRosterView(participants, picks){
+    var cards = participants.map(function(p){
+      var mine = picks.filter(function(pk){ return pk.participant === p; }).sort(function(a,b){ return a.round - b.round; });
+      var items = mine.map(function(pk){
+        return '<li><span class="roster-round mono">R' + pk.round + '</span><span class="roster-player">' + escapeHtml(pk.player) + '</span>' + (pk.pos ? ' <span class="cell-pos" data-pos="' + escapeHtml(pk.pos) + '">' + escapeHtml(pk.pos) + '</span>' : '') + '</li>';
+      }).join('') || '<li class="dim">Sin picks todavía</li>';
+      return '<div class="roster-card ' + (p === me ? 'roster-card-me' : '') + '"><h4>' + escapeHtml(p) + '</h4><ul class="roster-list">' + items + '</ul></div>';
+    }).join('');
+    return '<div class="roster-grid">' + cards + '</div>';
+  }
+
+  function renderTicker(picks, fullWidth){
+    var recent = picks.slice(-8).reverse();
+    var items = recent.map(function(pk){
+      return '<li><span class="mono">#' + pk.n + '</span> <strong>' + escapeHtml(pk.participant) + '</strong> elige a ' + escapeHtml(pk.player) + (pk.pos ? ' <span class="cell-pos" data-pos="' + escapeHtml(pk.pos) + '">' + escapeHtml(pk.pos) + '</span>' : '') + '</li>';
+    }).join('') || '<li class="dim">Todavía no hay picks.</li>';
+    return '<div class="panel ticker' + (fullWidth ? ' ticker-full' : '') + '"><h3>Últimos picks</h3><ul class="ticker-list">' + items + '</ul></div>';
+  }
+
+  function renderAdminBar(){
+    var undoLabel = pendingUndo ? '¿Seguro? Confirmar deshacer' : 'Deshacer último pick';
+    var resetLabel = pendingReset ? '¿Seguro? Esto borra todo' : 'Reiniciar draft';
+    var cancelBtn = (pendingUndo || pendingReset) ? '<button type="button" class="btn btn-ghost btn-sm" data-action="cancel-danger">Cancelar</button>' : '';
+    return '' +
+      '<div class="admin-bar">' +
+        '<span class="sync-note">Visible para quien tenga este link' + (lastSyncTs ? ' · sincronizado hace un momento' : '') + ' · standalone build 2</span>' +
+        '<div class="admin-actions">' +
+          cancelBtn +
+          '<button type="button" class="btn btn-ghost btn-sm ' + (pendingUndo ? 'btn-danger-confirm' : '') + '" data-action="undo-pick">' + undoLabel + '</button>' +
+          '<button type="button" class="btn btn-ghost btn-sm ' + (pendingReset ? 'btn-danger-confirm' : '') + '" data-action="reset-draft">' + resetLabel + '</button>' +
+        '</div>' +
+      '</div>';
+  }
+
+  // ---------- actions ----------
+  async function handleStartDraft(){
+    var participants = setupParticipants.map(function(s){ return String(s || '').trim(); }).filter(Boolean);
+    if (participants.length < 2){ toast('Necesitás al menos 2 participantes.'); return; }
+    var lower = participants.map(function(p){ return p.toLowerCase(); });
+    if (new Set(lower).size !== lower.length){ toast('Hay nombres repetidos — revisá la lista.'); return; }
+    var rounds = Math.max(1, Math.min(30, parseInt(setupRounds, 10) || 15));
+    var newState = { participants: participants, rounds: rounds, snake: !!setupSnake, picks: [], started: true, createdAt: Date.now() };
+    setSavingUi(true);
+    var ok = await saveState(newState);
+    setSavingUi(false);
+    if (ok){ state = newState; startPolling(); render(); }
+    else { toast('No se pudo iniciar el draft. Probá de nuevo.', false, true); }
+  }
+
+  async function handleSubmitPick(){
+    var form = document.querySelector('[data-role="pick-form"]');
+    if (!form) return;
+    var participantSel = form.querySelector('[data-role="pick-participant"]');
+    var playerInput = form.querySelector('[data-role="pick-player"]');
+    var posSel = form.querySelector('[data-role="pick-pos"]');
+    var clubInput = form.querySelector('[data-role="pick-club"]');
+    var submitBtn = form.querySelector('[data-action="confirm-pick"]');
+    var player = (playerInput.value || '').trim();
+    if (!player){ toast('Escribí el nombre del jugador.'); playerInput.focus(); return; }
+
+    var originalBtnText = submitBtn ? submitBtn.textContent : 'Confirmar pick';
+    if (submitBtn){ submitBtn.disabled = true; submitBtn.textContent = 'Guardando…'; }
+    setSavingUi(true);
+
+    try{
+      var fresh = await loadState();
+      if (!fresh){
+        toast('No se pudo sincronizar el draft. Probá de nuevo.', false, true);
+        return;
+      }
+
+      var total = fresh.participants.length * fresh.rounds;
+      if (fresh.picks.length >= total){
+        state = fresh;
+        toast('El draft ya está completo.');
+        render();
+        return;
+      }
+
+      var dup = fresh.picks.some(function(p){ return p.player.trim().toLowerCase() === player.toLowerCase(); });
+      if (dup && !confirmDuplicate){
+        confirmDuplicate = true;
+        state = fresh;
+        render();
+        toast('"' + player + '" ya fue elegido. Confirmá de nuevo si igual querés registrarlo.', true);
+        return;
+      }
+      confirmDuplicate = false;
+
+      var order = computeOrder(fresh.participants, fresh.rounds, fresh.snake);
+      var idx = fresh.picks.length;
+      var round = Math.floor(idx / fresh.participants.length) + 1;
+      var pickInRound = (idx % fresh.participants.length) + 1;
+      var participant = participantSel.value || order[idx];
+
+      var pick = {
+        n: idx + 1, round: round, pickInRound: pickInRound,
+        participant: participant, player: player,
+        pos: posSel.value || '', club: (clubInput.value || '').trim(),
+        ts: Date.now()
+      };
+      fresh.picks.push(pick);
+
+      var ok = await saveState(fresh);
+      if (ok){
+        state = fresh;
+        render({ clearForm: true });
+        toast('Pick #' + pick.n + ': ' + participant + ' elige a ' + player + '.');
+      } else {
+        toast('No se pudo guardar el pick. Probá de nuevo.', false, true);
+      }
+    } finally {
+      setSavingUi(false);
+      if (submitBtn && document.body.contains(submitBtn)){
+        submitBtn.disabled = false;
+        submitBtn.textContent = originalBtnText;
+      }
+    }
+  }
+
+  async function handleUndo(){
+    if (!state || !state.picks || state.picks.length === 0){ toast('Todavía no hay picks para deshacer.'); return; }
+    if (!pendingUndo){ pendingUndo = true; pendingReset = false; render(); return; }
+    pendingUndo = false;
+    setSavingUi(true);
+    var fresh = await loadState();
+    if (fresh && fresh.picks.length > 0){
+      fresh.picks.pop();
+      var ok = await saveState(fresh);
+      if (ok){ state = fresh; } else { toast('No se pudo deshacer. Probá de nuevo.', false, true); }
+    }
+    setSavingUi(false);
+    render();
+  }
+
+  async function handleReset(){
+    if (!pendingReset){ pendingReset = true; pendingUndo = false; render(); return; }
+    pendingReset = false;
+    setSavingUi(true);
+    try{ await deleteState(); } catch(e){}
+    stopPolling();
+    state = null;
+    setupParticipants = new Array(9).fill('');
+    setupRounds = 15;
+    setupSnake = true;
+    setSavingUi(false);
+    render();
+  }
+
+  function startPolling(){
+    if (pollTimer) return;
+    pollTimer = setInterval(pollState, 5000);
+  }
+  function stopPolling(){
+    if (pollTimer){ clearInterval(pollTimer); pollTimer = null; }
+  }
+  async function pollState(){
+    if (isInteractingWithPickForm()) return;
+    try{
+      var fresh = await loadState();
+      if (fresh){
+        var changed = JSON.stringify(fresh) !== JSON.stringify(state);
+        lastSyncTs = Date.now();
+        if (changed && !isInteractingWithPickForm()){
+          state = fresh;
+          render();
+        } else if (changed) {
+          state = fresh;
+        }
+      }
+    } catch(e){ /* ignore transient errors */ }
+  }
+
+  function isInteractingWithPickForm(){
+    var form = document.querySelector('[data-role="pick-form"]');
+    if (!form) return false;
+    var active = document.activeElement;
+    return !!(active && form.contains(active));
+  }
+
+  // ---------- event delegation ----------
+  function syncPlayerMatch(inputEl){
+    if (!inputEl) return;
+    var val = inputEl.value.trim().toLowerCase();
+    var match = val ? PLAYERS.find(function(p){ return p.name.toLowerCase() === val; }) : null;
+    var posEl = document.getElementById('pickPos');
+    var clubEl = document.getElementById('pickClub');
+    if (match){
+      if (posEl){ posEl.value = match.pos; posEl.disabled = true; }
+      if (clubEl){ clubEl.value = match.club; clubEl.readOnly = true; clubEl.classList.add('input-locked'); }
+      inputEl.classList.add('input-matched');
+    } else {
+      if (posEl){ posEl.disabled = false; }
+      if (clubEl){ clubEl.readOnly = false; clubEl.classList.remove('input-locked'); }
+      inputEl.classList.remove('input-matched');
+    }
+  }
+
+  function onAppInput(e){
+    var t = e.target;
+    if (t.matches && t.matches('[data-role="participant-name"]')){
+      setupParticipants[+t.dataset.index] = t.value;
+    } else if (t.matches && t.matches('[data-role="pick-player"]')){
+      syncPlayerMatch(t);
+    }
+  }
+
+  function onAppChange(e){
+    var t = e.target;
+    if (t.id === 'snakeCheckbox'){
+      setupSnake = t.checked;
+    } else if (t.id === 'roundsInput'){
+      setupRounds = Math.max(1, Math.min(30, parseInt(t.value, 10) || 15));
+      t.value = setupRounds;
+    } else if (t.matches && t.matches('[data-role="me-select"]')){
+      me = t.value;
+      render();
+    } else if (t.matches && t.matches('[data-role="pick-player"]')){
+      syncPlayerMatch(t);
+    }
+  }
+
+  async function onAppClick(e){
+    var addBtn = e.target.closest('[data-action="add-participant"]');
+    if (addBtn){ setupParticipants.push(''); render(); return; }
+
+    var rmBtn = e.target.closest('[data-action="remove-participant"]');
+    if (rmBtn){
+      var idx = +rmBtn.dataset.index;
+      if (setupParticipants.length > 2){ setupParticipants.splice(idx, 1); render(); }
+      return;
+    }
+
+    var startBtn = e.target.closest('[data-action="start-draft"]');
+    if (startBtn){ await handleStartDraft(); return; }
+
+    var toggleBtn = e.target.closest('[data-action="toggle-view"]');
+    if (toggleBtn){ showRosterView = toggleBtn.dataset.view === 'roster'; render(); return; }
+
+    var confirmBtn = e.target.closest('[data-action="confirm-pick"]');
+    if (confirmBtn){
+      try{
+        await handleSubmitPick();
+      } catch(err){
+        setSavingUi(false);
+        toast('Algo falló al guardar el pick. Probá de nuevo.', false, true);
+      }
+      return;
+    }
+
+    var undoBtn = e.target.closest('[data-action="undo-pick"]');
+    if (undoBtn){ await handleUndo(); return; }
+
+    var resetBtn = e.target.closest('[data-action="reset-draft"]');
+    if (resetBtn){ await handleReset(); return; }
+
+    var cancelBtn = e.target.closest('[data-action="cancel-danger"]');
+    if (cancelBtn){ pendingUndo = false; pendingReset = false; render(); return; }
+  }
+
+  async function onAppSubmit(e){
+    // Safety net only (e.g. pressing Enter in a text field). The button itself
+    // no longer relies on native form submission, since sandboxed iframes can
+    // block it entirely.
+    if (e.target.matches && e.target.matches('[data-role="pick-form"]')){
+      e.preventDefault();
+      try{
+        await handleSubmitPick();
+      } catch(err){
+        setSavingUi(false);
+        toast('Algo falló al guardar el pick. Probá de nuevo.', false, true);
+      }
+    }
+  }
+
+  // ---------- init ----------
+  (async function init(){
+    app.addEventListener('click', function(e){
+      onAppClick(e).catch(function(){
+        setSavingUi(false);
+        toast('Algo falló. Probá de nuevo.', false, true);
+      });
+    });
+    app.addEventListener('submit', onAppSubmit);
+    app.addEventListener('input', onAppInput);
+    app.addEventListener('change', onAppChange);
+    window.addEventListener('error', function(){ setSavingUi(false); });
+    window.addEventListener('unhandledrejection', function(){ setSavingUi(false); });
+
+    app.innerHTML = renderLoading();
+    var loaded = await loadState();
+    state = loaded;
+    if (state && state.started){ startPolling(); }
+    render();
+  })();
+
+})();
+</script>
+</body>
+</html>
